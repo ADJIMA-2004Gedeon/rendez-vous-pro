@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b36">
+<title>Rendez-vous Pro</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#102b36;--muted:#63747b;--bg:#f4f7f6;--card:#fff;--brand:#087f70;--brand2:#0ca58f;--line:#e1e9e6;--warn:#fff4d6;--red:#b42318;--green:#137a52}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 15px;font-weight:650;background:var(--brand);color:white}button.secondary{background:#e8f1ef;color:var(--ink)}button.danger{background:#fff0ee;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}.top{background:var(--ink);color:white;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}.logo{font-size:19px;font-weight:800;letter-spacing:-.4px}.logo span{color:#61d6bd}.top small{color:#c2d4d0}.wrap{max-width:1100px;margin:28px auto;padding:0 16px}.hero{padding:32px 0 22px}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:8px 0 12px;letter-spacing:-1.5px}.hero p{color:var(--muted);max-width:650px}.tag{display:inline-block;border-radius:99px;background:#dff4ee;color:#086b5d;padding:5px 10px;font-size:12px;font-weight:750}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 5px 22px #183d3510}.card h2,.card h3{margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:12px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-weight:650;font-size:13px}.field input,.field select,.field textarea{width:100%;border:1px solid #cbd9d5;border-radius:11px;padding:11px 12px;background:white;color:var(--ink);min-width:0}.field textarea{min-height:80px;resize:vertical}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button{background:#e8f1ef;color:var(--ink)}.tabs button.active{background:var(--ink);color:white}.hidden{display:none!important}.notice{padding:12px 14px;border-radius:12px;background:#e9f5f1;color:#125c4d;margin:12px 0}.error{background:#fff0ee;color:#9d241c}.item{padding:13px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.item:first-child{border-top:0}.pill{font-size:11px;font-weight:750;border-radius:99px;padding:4px 8px;background:#fff4d6;color:#8b5b00}.pill.confirmed{background:#e1f5eb;color:#126b48}.pill.cancelled{background:#ffebe8;color:#a02c22}.pill.completed{background:#e8edf7;color:#425c86}.metric{font-size:28px;font-weight:800}.foot{padding:30px 0;color:var(--muted);font-size:12px;text-align:center}.link{color:var(--brand);word-break:break-all}.empty{padding:24px;text-align:center;color:var(--muted);background:#f8fbfa;border-radius:12px}.service-card{border:1px solid var(--line);padding:12px;border-radius:12px;margin:8px 0}.service-card strong{display:block}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+@media(max-width:600px){.top{padding:14px 16px}.wrap{margin:18px auto}.card{padding:16px}.hero{padding-top:20px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="logo">Rendez-vous <span>Pro</span></div><small>La gestion de vos rendez-vous, simplement.</small></header>
+<main class="wrap">
+<section id="home">
+  <div class="hero"><span class="tag">POUR LES PROFESSIONNELS</span><h1>Vos rendez-vous.<br>Votre organisation.</h1><p>Une solution simple pour les barbiers, salons de coiffure, instituts de beauté, masseurs et tatoueurs. Gérez vos prestations et recevez des demandes de réservation en ligne.</p></div>
+  <div class="grid">
+    <div class="card"><h2>Vous êtes professionnel ?</h2><p class="muted">Créez votre espace, ajoutez vos services et partagez votre lien de réservation.</p><button id="goAuth">Créer mon espace / Connexion</button></div>
+    <div class="card"><h2>Vous souhaitez réserver ?</h2><p class="muted">Ouvrez le lien de réservation que votre professionnel vous a partagé.</p><p class="small muted">Aucun compte client n'est nécessaire.</p></div>
+  </div>
+</section>
+
+<section id="auth" class="hidden">
+ <div class="bar"><h2>Accès professionnel</h2><button class="secondary" id="backHome">Retour</button></div>
+ <div class="grid">
+  <div class="card"><h3>Créer un compte</h3><form id="signup">
+   <div class="field"><label>Adresse e-mail</label><input type="email" id="suEmail" required autocomplete="email"></div>
+   <div class="field"><label>Mot de passe</label><input type="password" id="suPass" required minlength="8" autocomplete="new-password"></div>
+   <button>Créer mon compte</button>
+  </form><p class="small muted">Utilisez une adresse e-mail à laquelle vous avez accès. Supabase peut demander une confirmation par e-mail.</p></div>
+  <div class="card"><h3>J'ai déjà un compte</h3><form id="login">
+   <div class="field"><label>Adresse e-mail</label><input type="email" id="liEmail" required autocomplete="email"></div>
+   <div class="field"><label>Mot de passe</label><input type="password" id="liPass" required autocomplete="current-password"></div>
+   <button>Se connecter</button>
+  </form></div>
+ </div>
+</section>
+
+<section id="setup" class="hidden">
+ <div class="card"><h2>Créer votre espace professionnel</h2><p class="muted">Ces informations seront visibles sur votre page publique de réservation.</p>
+ <form id="profileForm">
+  <div class="field"><label>Nom de votre établissement</label><input id="businessName" required maxlength="80" placeholder="Ex. Le Barbier d'Abidjan"></div>
+  <div class="field"><label>Votre métier</label><select id="category" required><option value="">Choisir...</option><option>Barbier</option><option>Salon de coiffure</option><option>Institut de beauté</option><option>Massothérapeute</option><option>Tatoueur</option></select></div>
+  <div class="row"><div class="field"><label>Téléphone</label><input id="phone" placeholder="Ex. 0700000000"></div><div class="field"><label>WhatsApp</label><input id="whatsapp" placeholder="Ex. 2250700000000"></div></div>
+  <div class="field"><label>Adresse courte de votre page (sans espace)</label><input id="slug" required pattern="[a-zA-Z0-9-]{3,40}" placeholder="ex-le-barbier"></div>
+  <button>Créer mon espace</button>
+ </form></div>
+</section>
+
+<section id="dashboard" class="hidden">
+ <div class="bar"><div><span class="tag">ESPACE PROFESSIONNEL</span><h2 id="dashName">Mon établissement</h2></div><button class="secondary" id="logout">Déconnexion</button></div>
+ <div class="grid">
+  <div class="card"><div class="muted small">Demandes en attente</div><div class="metric" id="pendingCount">0</div></div>
+  <div class="card"><div class="muted small">Rendez-vous confirmés</div><div class="metric" id="confirmedCount">0</div></div>
+  <div class="card"><div class="muted small">Mes prestations</div><div class="metric" id="serviceCount">0</div></div>
+ </div>
+ <div class="tabs">
+  <button class="active" data-tab="appointments">Rendez-vous</button><button data-tab="services">Prestations</button><button data-tab="hours">Horaires</button><button data-tab="share">Ma page</button>
+ </div>
+ <div id="tab-appointments" class="card"><div class="bar"><h3>Demandes de rendez-vous</h3><button class="secondary" id="refresh">Actualiser</button></div><div id="appointmentList" class="empty">Chargement...</div></div>
+ <div id="tab-services" class="card hidden"><h3>Ajouter une prestation</h3><form id="serviceForm"><div class="field"><label>Nom de la prestation</label><input id="serviceName" required maxlength="80" placeholder="Ex. Coupe homme"></div><div class="row"><div class="field"><label>Prix (FCFA)</label><input id="servicePrice" type="number" min="0" step="1" required></div><div class="field"><label>Durée (minutes)</label><input id="serviceDuration" type="number" min="5" max="480" step="5" value="30" required></div></div><div class="field"><label>Description (facultatif)</label><textarea id="serviceDescription"></textarea></div><button>Ajouter la prestation</button></form><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>Mes prestations</h3><div id="serviceList"></div></div>
+ <div id="tab-hours" class="card hidden"><h3>Horaires d'ouverture</h3><p class="muted small">Définissez les jours et heures où vous acceptez les demandes. La vérification stricte des horaires sera activée dans la prochaine version.</p><div id="hoursList"></div><button id="saveHours">Enregistrer les horaires</button></div>
+ <div id="tab-share" class="card hidden"><h3>Votre page de réservation</h3><p class="muted">Partagez ce lien avec vos clients sur WhatsApp ou vos réseaux sociaux.</p><p id="publicUrl" class="link"></p><div class="row"><button id="copyLink" class="secondary">Copier le lien</button><button id="shareWhatsApp">Partager sur WhatsApp</button></div><p class="small muted">Les clients pourront demander un rendez-vous sans créer de compte. Vous devrez ensuite confirmer ou refuser chaque demande.</p></div>
+</section>
+
+<section id="booking" class="hidden">
+ <div class="hero"><span class="tag">RÉSERVATION EN LIGNE</span><h1 id="bookingTitle">Réserver un rendez-vous</h1><p id="bookingCategory" class="muted"></p></div>
+ <div class="card"><h2>Choisissez votre prestation</h2><form id="bookingForm">
+  <div class="field"><label>Prestation</label><select id="bookingService" required><option value="">Chargement...</option></select></div>
+  <div class="row"><div class="field"><label>Date souhaitée</label><input type="date" id="bookingDate" required></div><div class="field"><label>Heure souhaitée</label><input type="time" id="bookingTime" required></div></div>
+  <div class="field"><label>Votre nom</label><input id="clientName" required maxlength="80"></div>
+  <div class="field"><label>Votre numéro de téléphone</label><input id="clientPhone" required maxlength="30" placeholder="Ex. 0700000000"></div>
+  <div class="field"><label>Précision (facultatif)</label><textarea id="bookingNotes" maxlength="500"></textarea></div>
+  <button id="bookButton">Envoyer ma demande</button>
+ </form><div id="bookingMessage"></div></div>
+</section>
+<div id="globalMessage"></div>
+<div class="foot">Rendez-vous Pro · Version de démarrage</div>
+</main>
+<script>
+const SUPABASE_URL = "https://zyjoqxtsnzciisxftghk.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_7xMlbtfsXquK_RT30vtWeg_evYH8j9m";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let user=null, profile=null, services=[], appointments=[], currentSlug=null;
+const $=id=>document.getElementById(id);
+function show(id){["home","auth","setup","dashboard","booking"].forEach(x=>$(x).classList.toggle("hidden",x!==id));$("globalMessage").innerHTML="";}
+function msg(text,error=false,target="globalMessage"){ $(target).innerHTML=`<div class="notice ${error?"error":""}">${escapeHtml(text)}</div>`; }
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function money(n){return Number(n||0).toLocaleString("fr-FR")+" FCFA";}
+function dateToday(){let d=new Date();let off=d.getTimezoneOffset();return new Date(d.getTime()-off*60000).toISOString().slice(0,10);}
+$("bookingDate").min=dateToday();
+$("goAuth").onclick=()=>show("auth");$("backHome").onclick=()=>show("home");
+$("signup").onsubmit=async e=>{e.preventDefault();const {data,error}=await db.auth.signUp({email:$("suEmail").value.trim(),password:$("suPass").value});if(error)return msg(error.message,true);if(!data.session){msg("Compte créé. Vérifiez votre boîte e-mail pour confirmer l'inscription.");return;}user=data.user;await routeUser();};
+$("login").onsubmit=async e=>{e.preventDefault();const {data,error}=await db.auth.signInWithPassword({email:$("liEmail").value.trim(),password:$("liPass").value});if(error)return msg(error.message,true);user=data.user;await routeUser();};
+$("logout").onclick=async()=>{await db.auth.signOut();user=null;profile=null;show("home");};
+async function routeUser(){if(!user)return;const {data,error}=await db.from("professionals").select("*").eq("id",user.id).maybeSingle();if(error){msg(error.message,true);return;}if(!data){show("setup");return;}profile=data;await loadDashboard();show("dashboard");}
+$("profileForm").onsubmit=async e=>{e.preventDefault();let slug=$("slug").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"-");const row={id:user.id,business_name:$("businessName").value.trim(),category:$("category").value,phone:$("phone").value.trim(),whatsapp:$("whatsapp").value.trim(),slug};const {data,error}=await db.from("professionals").insert(row).select().single();if(error)return msg(error.message,true);profile=data;await loadDashboard();show("dashboard");};
+async function loadDashboard(){ $("dashName").textContent=profile.business_name;await Promise.all([loadServices(),loadAppointments(),loadHours()]);let base=location.href.split("?")[0];$("publicUrl").textContent=base+"?pro="+encodeURIComponent(profile.slug);}
+async function loadServices(){const {data,error}=await db.from("services").select("*").eq("professional_id",user.id).order("created_at");if(error)return msg(error.message,true);services=data||[];$("serviceCount").textContent=services.length;$("serviceList").innerHTML=services.length?services.map(s=>`<div class="item"><div><strong>${escapeHtml(s.name)}</strong><span class="muted small">${money(s.price)} · ${s.duration_minutes} min</span></div><button class="danger" data-delete-service="${s.id}">Supprimer</button></div>`).join(""):'<div class="empty">Aucune prestation ajoutée.</div>';document.querySelectorAll("[data-delete-service]").forEach(b=>b.onclick=async()=>{if(!confirm("Supprimer cette prestation ?"))return;let {error}=await db.from("services").delete().eq("id",b.dataset.deleteService);if(error)msg(error.message,true);else loadServices();});}
+$("serviceForm").onsubmit=async e=>{e.preventDefault();const row={professional_id:user.id,name:$("serviceName").value.trim(),price:Number($("servicePrice").value),duration_minutes:Number($("serviceDuration").value),description:$("serviceDescription").value.trim()};const {error}=await db.from("services").insert(row);if(error)return msg(error.message,true);e.target.reset();$("serviceDuration").value=30;await loadServices();msg("Prestation ajoutée.");};
+async function loadAppointments(){const {data,error}=await db.from("appointments").select("*, services(name,price)").eq("professional_id",user.id).order("appointment_date",{ascending:true}).order("start_time",{ascending:true});if(error)return msg(error.message,true);appointments=data||[];$("pendingCount").textContent=appointments.filter(a=>a.status==="pending").length;$("confirmedCount").textContent=appointments.filter(a=>a.status==="confirmed").length;const labels={pending:"En attente",confirmed:"Confirmé",cancelled:"Refusé",completed:"Terminé"};$("appointmentList").innerHTML=appointments.length?appointments.map(a=>`<div class="item"><div><strong>${escapeHtml(a.client_name)} · ${escapeHtml(a.services?.name||"Prestation")}</strong><div class="muted small">${escapeHtml(a.appointment_date)} à ${escapeHtml(String(a.start_time).slice(0,5))} · ${escapeHtml(a.client_phone)} · ${money(a.services?.price)}</div><span class="pill ${a.status}">${labels[a.status]||a.status}</span></div><div class="row" style="flex:0 0 auto">${a.status==="pending"?`<button data-confirm="${a.id}">Confirmer</button><button class="danger" data-refuse="${a.id}">Refuser</button>`:""}</div></div>`).join(""):'<div class="empty">Aucune demande pour le moment.</div>';document.querySelectorAll("[data-confirm]").forEach(b=>b.onclick=()=>setStatus(b.dataset.confirm,"confirmed"));document.querySelectorAll("[data-refuse]").forEach(b=>b.onclick=()=>setStatus(b.dataset.refuse,"cancelled"));}
+async function setStatus(id,status){const {error}=await db.from("appointments").update({status}).eq("id",id);if(error)return msg(error.message,true);await loadAppointments();msg(status==="confirmed"?"Rendez-vous confirmé.":"Demande refusée.");}
+$("refresh").onclick=loadAppointments;
+const days=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+async function loadHours(){const {data,error}=await db.from("working_hours").select("*").eq("professional_id",user.id);if(error)return msg(error.message,true);let map=new Map((data||[]).map(x=>[x.weekday,x]));$("hoursList").innerHTML=days.map((d,i)=>{let x=map.get(i);return `<div class="item"><strong style="flex:0 0 100px">${d}</strong><label style="flex:0 0 auto"><input type="checkbox" id="closed${i}" ${x?.is_closed?"checked":""}> Fermé</label><input type="time" id="open${i}" value="${x?.opening_time||"09:00"}"><input type="time" id="close${i}" value="${x?.closing_time||"18:00"}"></div>`}).join("");}
+$("saveHours").onclick=async()=>{let rows=days.map((d,i)=>({professional_id:user.id,weekday:i,is_closed:$("closed"+i).checked,opening_time:$("open"+i).value,closing_time:$("close"+i).value}));const {error}=await db.from("working_hours").upsert(rows,{onConflict:"professional_id,weekday"});if(error)return msg(error.message,true);msg("Horaires enregistrés.");};
+$("copyLink").onclick=async()=>{try{await navigator.clipboard.writeText($("publicUrl").textContent);msg("Lien copié.");}catch(e){msg("Copie impossible sur ce navigateur. Sélectionnez le lien et copiez-le.");}};
+$("shareWhatsApp").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("Réservez votre rendez-vous ici : "+$("publicUrl").textContent),"_blank");
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["appointments","services","hours","share"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));});
+async function loadPublic(slug){currentSlug=slug;const {data:pro,error}=await db.from("professionals").select("id,business_name,category,whatsapp").eq("slug",slug).maybeSingle();if(error||!pro){show("booking");$("bookingTitle").textContent="Page introuvable";$("bookingCategory").textContent="Vérifiez le lien transmis par votre professionnel.";return;}profile=pro;$("bookingTitle").textContent=pro.business_name;$("bookingCategory").textContent=pro.category;const {data:s,error:se}=await db.from("services").select("id,name,price,duration_minutes").eq("professional_id",pro.id).eq("is_active",true).order("name");if(se)return msg(se.message,true);$("bookingService").innerHTML='<option value="">Choisir une prestation...</option>'+(s||[]).map(x=>`<option value="${x.id}">${escapeHtml(x.name)} — ${money(x.price)} (${x.duration_minutes} min)</option>`).join("");show("booking");}
+$("bookingForm").onsubmit=async e=>{e.preventDefault();const btn=$("bookButton");btn.disabled=true;btn.textContent="Envoi en cours...";const args={p_slug:currentSlug,p_service_id:$("bookingService").value,p_client_name:$("clientName").value.trim(),p_client_phone:$("clientPhone").value.trim(),p_appointment_date:$("bookingDate").value,p_start_time:$("bookingTime").value,p_notes:$("bookingNotes").value.trim()||null};const {data,error}=await db.rpc("request_appointment",args);btn.disabled=false;btn.textContent="Envoyer ma demande";if(error){msg(error.message,true,"bookingMessage");return;}msg("Votre demande a bien été envoyée. Elle sera définitive après confirmation du professionnel.","","bookingMessage");$("bookingForm").reset();$("bookingDate").min=dateToday();if(profile?.whatsapp){const phone=profile.whatsapp.replace(/\D/g,"");const text=`Bonjour, une nouvelle demande de rendez-vous a été envoyée pour ${args.p_appointment_date} à ${args.p_start_time}. Pensez à vérifier votre espace Rendez-vous Pro.`;window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(text),"_blank");}};
+db.auth.getSession().then(async({data})=>{const params=new URLSearchParams(location.search);if(params.get("pro")){await loadPublic(params.get("pro"));return;}if(data.session){user=data.session.user;await routeUser();}});
+db.auth.onAuthStateChange((_event,session)=>{if(session){user=session.user;}});
+</script>
+</body>
+</html>
