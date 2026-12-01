@@ -106,8 +106,8 @@ function sendWhatsAppConfirmation(id){
  const a=appointments.find(x=>x.id===id);
  if(!a)return msg("Rendez-vous introuvable.",true);
  let phone=String(a.client_phone||"").replace(/\\D/g,"");
- if(phone.startsWith("0"))phone="225"+phone.slice(1);
- if(phone.length===10 && phone.startsWith("0"))phone="225"+phone.slice(1);
+if(phone.startsWith("0"))phone="225"+phone;
+ 
  if(!phone.startsWith("225") && phone.length===10)phone="225"+phone;
  if(phone.length<10)return msg("Numéro du client invalide. Vérifiez son numéro avant l'envoi.",true);
  const service=a.services?.name||"votre prestation";
