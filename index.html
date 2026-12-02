@@ -27,7 +27,26 @@
  <div class="bar"><h2>Accès professionnel</h2><button class="secondary" id="backHome">Retour</button></div>
  <div class="grid">
   <div class="card"><h3>Créer un compte</h3><form id="signup">
-   <div class="field"><label>Adresse e-mail</label><input type="email" id="suEmail" required autocomplete="email"></div>
+   <div class="field">
+<label>Nom de votre établissement</label>
+<input type="text" id="suBusiness" required>
+</div>
+<div class="field">
+<label>Votre métier</label>
+<select id="suCategory" required>
+<option value="">Choisir votre métier</option>
+<option value="Barbier">Barbier</option>
+<option value="Salon de coiffure">Salon de coiffure</option>
+<option value="Institut de beauté">Institut de beauté</option>
+<option value="Masseur">Masseur</option>
+<option value="Tatoueur">Tatoueur</option>
+<option value="Autre">Autre</option>
+</select>
+</div>
+<div class="field">
+<label>Numéro de téléphone</label>
+<input type="tel" id="suPhone" required>
+</div><div class="field"><label>Adresse e-mail</label><input type="email" id="suEmail" required autocomplete="email"></div>
    <div class="field"><label>Mot de passe</label><input type="password" id="suPass" required minlength="8" autocomplete="new-password"></div>
    <button>Créer mon compte</button>
   </form><p class="small muted">Utilisez une adresse e-mail à laquelle vous avez accès. Supabase peut demander une confirmation par e-mail.</p></div>
