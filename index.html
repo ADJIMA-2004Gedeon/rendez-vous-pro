@@ -93,7 +93,28 @@ function money(n){return Number(n||0).toLocaleString("fr-FR")+" FCFA";}
 function dateToday(){let d=new Date();let off=d.getTimezoneOffset();return new Date(d.getTime()-off*60000).toISOString().slice(0,10);}
 $("bookingDate").min=dateToday();
 $("goAuth").onclick=()=>show("auth");$("backHome").onclick=()=>show("home");
-$("signup").onsubmit=async e=>{e.preventDefault();const {data,error}=await db.auth.signUp({email:$("suEmail").value.trim(),password:$("suPass").value});if(error)return msg(error.message,true);if(!data.session){msg("Compte créé. Vérifiez votre boîte e-mail pour confirmer l'inscription.");return;}user=data.user;await routeUser();};
+$("signup").onsubmit=async e=>{
+e.preventDefault();
+const {data,error}=await db.auth.signUp({
+email:$("suEmail").value.trim(),
+password:$("suPass").value,
+options:{
+data:{
+business_name:$("suBusiness").value.trim(),
+category:$("suCategory").value,
+phone:$("suPhone").value.trim(),
+whatsapp:$("suPhone").value.trim()
+}
+}
+});
+if(error)return msg(error.message,true);
+if(!data.session){
+msg("Compte créé. Vérifiez votre boîte e-mail pour confirmer l'inscription.");
+return;
+}
+user=data.user;
+await routeUser();
+};
 $("login").onsubmit=async e=>{e.preventDefault();const {data,error}=await db.auth.signInWithPassword({email:$("liEmail").value.trim(),password:$("liPass").value});if(error)return msg(error.message,true);user=data.user;await routeUser();};
 $("logout").onclick=async()=>{await db.auth.signOut();user=null;profile=null;show("home");};
 async function routeUser(){if(!user)return;const {data,error}=await db.from("professionals").select("*").eq("id",user.id).maybeSingle();if(error){msg(error.message,true);return;}if(!data){show("setup");return;}profile=data;await loadDashboard();show("dashboard");}
