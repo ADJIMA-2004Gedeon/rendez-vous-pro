@@ -78,6 +78,7 @@
  </div>
  <div class="tabs">
   <button class="active" data-tab="appointments">Rendez-vous</button><button data-tab="services">Prestations</button><button data-tab="hours">Horaires</button><button data-tab="share">Ma page</button>
+<button data-tab="settings">Paramètres</button>
  </div>
  <div id="tab-appointments" class="card"><div class="bar"><h3>Demandes de rendez-vous</h3><button class="secondary" id="refresh">Actualiser</button></div><div id="appointmentList" class="empty">Chargement...</div></div>
  <div id="tab-services" class="card hidden"><h3>Ajouter une prestation</h3><form id="serviceForm"><div class="field"><label>Nom de la prestation</label><input id="serviceName" required maxlength="80" placeholder="Ex. Coupe homme"></div><div class="row"><div class="field"><label>Prix (FCFA)</label><input id="servicePrice" type="number" min="0" step="1" required></div><div class="field"><label>Durée (minutes)</label><input id="serviceDuration" type="number" min="5" max="480" step="5" value="30" required></div></div><div class="field"><label>Description (facultatif)</label><textarea id="serviceDescription"></textarea></div><button>Ajouter la prestation</button></form><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>Mes prestations</h3><div id="serviceList"></div></div>
