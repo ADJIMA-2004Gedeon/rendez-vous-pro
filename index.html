@@ -84,6 +84,35 @@
  <div id="tab-services" class="card hidden"><h3>Ajouter une prestation</h3><form id="serviceForm"><div class="field"><label>Nom de la prestation</label><input id="serviceName" required maxlength="80" placeholder="Ex. Coupe homme"></div><div class="row"><div class="field"><label>Prix (FCFA)</label><input id="servicePrice" type="number" min="0" step="1" required></div><div class="field"><label>Durée (minutes)</label><input id="serviceDuration" type="number" min="5" max="480" step="5" value="30" required></div></div><div class="field"><label>Description (facultatif)</label><textarea id="serviceDescription"></textarea></div><button>Ajouter la prestation</button></form><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>Mes prestations</h3><div id="serviceList"></div></div>
  <div id="tab-hours" class="card hidden"><h3>Horaires d'ouverture</h3><p class="muted small">Définissez les jours et heures où vous acceptez les demandes. La vérification stricte des horaires sera activée dans la prochaine version.</p><div id="hoursList"></div><button id="saveHours">Enregistrer les horaires</button></div>
  <div id="tab-share" class="card hidden"><h3>Votre page de réservation</h3><p class="muted">Partagez ce lien avec vos clients sur WhatsApp ou vos réseaux sociaux.</p><p id="publicUrl" class="link"></p><div class="row"><button id="copyLink" class="secondary">Copier le lien</button><button id="shareWhatsApp">Partager sur WhatsApp</button></div><p class="small muted">Les clients pourront demander un rendez-vous sans créer de compte. Vous devrez ensuite confirmer ou refuser chaque demande.</p></div>
+  <div id="tab-settings" class="card hidden">
+ <h3>Paramètres de mon établissement</h3>
+ <form id="settingsForm">
+  <div class="field">
+   <label>Nom de l'établissement</label>
+   <input id="editBusinessName" required maxlength="100">
+  </div>
+  <div class="field">
+   <label>Catégorie</label>
+   <select id="editCategory" required>
+    <option value="Barbier">Barbier</option>
+    <option value="Salon de coiffure">Salon de coiffure</option>
+    <option value="Institut de beauté">Institut de beauté</option>
+    <option value="Masseur">Masseur</option>
+    <option value="Tatoueur">Tatoueur</option>
+    <option value="Autre">Autre</option>
+   </select>
+  </div>
+  <div class="field">
+   <label>Téléphone</label>
+   <input id="editPhone" required>
+  </div>
+  <div class="field">
+   <label>Numéro WhatsApp</label>
+   <input id="editWhatsapp" required>
+  </div>
+  <button type="submit">Enregistrer les modifications</button>
+ </form>
+  </div>
 </section>
 
 <section id="booking" class="hidden">
