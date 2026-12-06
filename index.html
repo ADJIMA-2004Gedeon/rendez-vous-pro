@@ -231,7 +231,7 @@ $("bookingForm").onsubmit=async e=>{e.preventDefault();const btn=$("bookButton")
  if(phone.startsWith("00225")) phone=phone.slice(2);
  if(phone.length===10) phone="225"+phone;
  return phone;
-})()(),p_appointment_date:$("bookingDate").value,p_start_time:$("bookingTime").value,p_notes:$("bookingNotes").value.trim()||null};const {data,error}=await db.rpc("request_appointment",args);btn.disabled=false;btn.textContent="Envoyer ma demande";if(error){msg(error.message,true,"bookingMessage");return;}msg("Votre demande a bien été envoyée. Elle sera définitive après confirmation du professionnel.","","bookingMessage");$("bookingForm").reset();$("bookingDate").min=dateToday();if(profile?.whatsapp){
+})(),p_appointment_date:$("bookingDate").value,p_start_time:$("bookingTime").value,p_notes:$("bookingNotes").value.trim()||null};const {data,error}=await db.rpc("request_appointment",args);btn.disabled=false;btn.textContent="Envoyer ma demande";if(error){msg(error.message,true,"bookingMessage");return;}msg("Votre demande a bien été envoyée. Elle sera définitive après confirmation du professionnel.","","bookingMessage");$("bookingForm").reset();$("bookingDate").min=dateToday();if(profile?.whatsapp){
  let phone=String(profile.whatsapp||"").replace(/\D/g,"");
  if(phone.startsWith("00225")) phone=phone.slice(2);
  if(phone.length===10) phone="225"+phone;
