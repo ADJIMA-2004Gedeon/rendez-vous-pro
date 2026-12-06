@@ -168,7 +168,28 @@ $("login").onsubmit=async e=>{e.preventDefault();const {data,error}=await db.aut
 $("logout").onclick=async()=>{await db.auth.signOut();user=null;profile=null;show("home");};
 async function routeUser(){if(!user)return;const {data,error}=await db.from("professionals").select("*").eq("id",user.id).maybeSingle();if(error){msg(error.message,true);return;}if(!data){show("setup");return;}profile=data;await loadDashboard();show("dashboard");}
 $("profileForm").onsubmit=async e=>{e.preventDefault();let slug=$("slug").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"-");const row={id:user.id,business_name:$("businessName").value.trim(),category:$("category").value,phone:$("phone").value.trim(),whatsapp:$("whatsapp").value.trim(),slug};const {data,error}=await db.from("professionals").insert(row).select().single();if(error)return msg(error.message,true);profile=data;await loadDashboard();show("dashboard");};
-async function loadDashboard(){ $("dashName").textContent=profile.business_name;await Promise.all([loadServices(),loadAppointments(),loadHours()]);let base=location.href.split("?")[0];$("publicUrl").textContent=base+"?pro="+encodeURIComponent(profile.slug);}
+async function loadDashboard()function loadSettings(){
+ $("editBusinessName").value=profile.business_name||"";
+ $("editCategory").value=profile.category||"Autre";
+ $("editPhone").value=profile.phone||"";
+ $("editWhatsapp").value=profile.whatsapp||"";
+}
+
+$("settingsForm").onsubmit=async e=>{
+ e.preventDefault();
+ const updates={
+  business_name:$("editBusinessName").value.trim(),
+  category:$("editCategory").value,
+  phone:$("editPhone").value.trim(),
+  whatsapp:$("editWhatsapp").value.trim()
+ };
+ const {data,error}=await db.from("professionals")
+  .update(updates).eq("id",user.id).select().single();
+ if(error)return msg(error.message,true);
+ profile=data;
+ $("dashName").textContent=profile.business_name;
+ msg("Les informations de votre établissement ont été mises à jour.");
+};{ $("dashName").textContent=profile.business_name;await Promise.all([loadServices(),loadAppointments(),loadHours()]);let base=location.href.split("?")[0];$("publicUrl").textContent=base+"?pro="+encodeURIComponent(profile.slug);}
 async function loadServices(){const {data,error}=await db.from("services").select("*").eq("professional_id",user.id).order("created_at");if(error)return msg(error.message,true);services=data||[];$("serviceCount").textContent=services.length;$("serviceList").innerHTML=services.length?services.map(s=>`<div class="item"><div><strong>${escapeHtml(s.name)}</strong><span class="muted small">${money(s.price)} · ${s.duration_minutes} min</span></div><button class="danger" data-delete-service="${s.id}">Supprimer</button></div>`).join(""):'<div class="empty">Aucune prestation ajoutée.</div>';document.querySelectorAll("[data-delete-service]").forEach(b=>b.onclick=async()=>{if(!confirm("Supprimer cette prestation ?"))return;let {error}=await db.from("services").delete().eq("id",b.dataset.deleteService);if(error)msg(error.message,true);else loadServices();});}
 $("serviceForm").onsubmit=async e=>{e.preventDefault();const row={professional_id:user.id,name:$("serviceName").value.trim(),price:Number($("servicePrice").value),duration_minutes:Number($("serviceDuration").value),description:$("serviceDescription").value.trim()};const {error}=await db.from("services").insert(row);if(error)return msg(error.message,true);e.target.reset();$("serviceDuration").value=30;await loadServices();msg("Prestation ajoutée.");};
 async function loadAppointments(){const {data,error}=await db.from("appointments").select("*, services(name,price)").eq("professional_id",user.id).order("appointment_date",{ascending:true}).order("start_time",{ascending:true});if(error)return msg(error.message,true);appointments=data||[];$("pendingCount").textContent=appointments.filter(a=>a.status==="pending").length;$("confirmedCount").textContent=appointments.filter(a=>a.status==="confirmed").length;const labels={pending:"En attente",confirmed:"Confirmé",cancelled:"Refusé",completed:"Terminé"};$("appointmentList").innerHTML=appointments.length?appointments.map(a=>`<div class="item"><div><strong>${escapeHtml(a.client_name)} · ${escapeHtml(a.services?.name||"Prestation")}</strong><div class="muted small">${escapeHtml(a.appointment_date)} à ${escapeHtml(String(a.start_time).slice(0,5))} · ${escapeHtml(a.client_phone)} · ${money(a.services?.price)}</div><span class="pill ${a.status}">${labels[a.status]||a.status}</span></div><div class="row" style="flex:0 0 auto">${a.status==="pending"?`<button data-confirm="${a.id}">Confirmer</button><button class="danger" data-refuse="${a.id}">Refuser</button>`:a.status==="confirmed"?`<button class="secondary" data-whatsapp-confirm="${a.id}">Envoyer WhatsApp</button>`:""}</div></div>`).join(""):'<div class="empty">Aucune demande pour le moment.</div>';document.querySelectorAll("[data-confirm]").forEach(b=>b.onclick=()=>setStatus(b.dataset.confirm,"confirmed"));document.querySelectorAll("[data-refuse]").forEach(b=>b.onclick=()=>setStatus(b.dataset.refuse,"cancelled"));document.querySelectorAll("[data-whatsapp-confirm]").forEach(b=>b.onclick=()=>sendWhatsAppConfirmation(b.dataset.whatsappConfirm));}
